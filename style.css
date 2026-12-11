@@ -1,0 +1,636 @@
+/* ===========================
+   Theme Variables & Reset
+   =========================== */
+:root {
+    --primary: #741b1b;
+    --header: #a40000;
+    --accent: #f05a0a;
+    --soft: #fff8d9;
+    --bg: #eef0f3;
+    --card-w: 54mm;
+    --card-h: 85.6mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: #222222;
+}
+
+/* ===========================
+   App Layout & Sidebar
+   =========================== */
+.app {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #ffffff;
+    border-right: 1px solid #dddddd;
+    padding: 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+}
+
+h1 {
+    font-size: 19px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sub,
+.small {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #556070;
+}
+
+.section {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.section h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #444444;
+    margin: 0 0 6px;
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 8px 0 3px;
+    color: #333333;
+}
+
+input[type="text"],
+input[type="file"],
+input[type="color"],
+select {
+    width: 100%;
+    height: 35px;
+    border: 1px solid #ccd2da;
+    border-radius: 7px;
+    background: #ffffff;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+
+input[type="color"] {
+    padding: 2px;
+    cursor: pointer;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+button:hover {
+    opacity: 0.92;
+}
+
+.btn {
+    width: 100%;
+    margin-top: 7px;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.btn.alt {
+    background: #f3f4f6;
+    color: #222222;
+    border: 1px solid #d3d7dd;
+}
+
+.btn.green {
+    background: #087a43;
+    color: #ffffff;
+}
+
+.btn.blue {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.status {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.status .ok {
+    color: #087a43;
+    font-weight: 700;
+}
+
+.status .err {
+    color: #b91c1c;
+    font-weight: 700;
+}
+
+.chk-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 7px;
+    cursor: pointer;
+}
+
+.chk-inline input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--primary);
+}
+
+/* ===========================
+   Main Area & Toolbar
+   =========================== */
+.main {
+    padding: 18px 24px;
+}
+
+.toolbar {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.toolbar input[type="text"] {
+    width: 230px;
+    height: 34px;
+}
+
+.toolbar .count {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 26px;
+    justify-items: center;
+}
+
+.card-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 24px;
+}
+
+.card-controls {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+    z-index: 6;
+}
+
+.select-card {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.mini-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.photo-upload {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 44.5mm;
+    z-index: 5;
+    background: #ffffffee;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    white-space: nowrap;
+}
+
+.photo-upload input {
+    display: none;
+}
+
+/* ===========================
+   ID Card Dimensions (CR80 Portrait)
+   =========================== */
+.id-card {
+    width: var(--card-w);
+    height: var(--card-h);
+    background: #ffffff;
+    border-radius: 3.5mm;
+    border: 0.25mm solid #cbd5e1;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.14);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header with Dual Logos & Institution Name */
+.id-header {
+    height: 18.5mm;
+    background: var(--header);
+    border-bottom: 1.5mm solid var(--accent);
+    display: grid;
+    grid-template-columns: 10.5mm 1fr 10.5mm;
+    align-items: center;
+    gap: 1mm;
+    padding: 1mm 1.8mm;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.id-header.no-right-logo {
+    grid-template-columns: 11mm 1fr 0mm;
+}
+
+.logo-slot {
+    width: 10.5mm;
+    height: 10.5mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.logo-slot.hidden {
+    visibility: hidden;
+    width: 0;
+}
+
+.logo {
+    width: 10mm;
+    height: 10mm;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.school {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.15;
+    overflow: hidden;
+    padding: 0 0.5mm;
+}
+
+.school .s1 {
+    font-size: 2.0mm;
+    font-weight: 900;
+    letter-spacing: 0.15px;
+    text-transform: uppercase;
+}
+
+.school .s2 {
+    font-size: 2.35mm;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.school .s3 {
+    font-size: 2mm;
+    font-weight: 700;
+    opacity: 0.95;
+    margin-top: 0.15mm;
+}
+
+.card-badge {
+    display: inline-block;
+    margin-top: 0.45mm;
+    padding: 0.25mm 2.2mm;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 1.75mm;
+    font-weight: 900;
+    border-radius: 1mm;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+}
+
+/* Photo Container */
+.photo-box {
+    height: 23.5mm;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 1.4mm;
+    flex-shrink: 0;
+}
+
+.photo {
+    width: 20.5mm;
+    height: 21.8mm;
+    object-fit: cover;
+    border: 0.55mm solid var(--primary);
+    border-radius: 2.5mm;
+    background: #f8fafc;
+}
+
+.photo.round {
+    border-radius: 50%;
+    width: 21mm;
+    height: 21mm;
+}
+
+/* Name Highlight Bar */
+.name {
+    min-height: 4.8mm;
+    max-height: 10.5mm;
+    margin: 1mm 3mm 1mm;
+    background: var(--soft);
+    border: 0.2mm solid rgba(0, 0, 0, 0.1);
+    border-radius: 1mm;
+    color: var(--header);
+    font-size: 2.8mm;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.5mm 1.5mm;
+    word-break: break-word;
+    overflow: hidden;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    line-height: 1.15;
+}
+
+/* Details & Address Grid */
+.details {
+    padding: 0 3mm;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.detail {
+    min-height: 3.5mm;
+    max-height: 9mm;
+    display: grid;
+    grid-template-columns: 18.5mm 2.5mm minmax(0, 1fr);
+    align-items: center;
+    border-bottom: 0.2mm solid #e2e8f0;
+    font-size: 2.25mm;
+    padding: 0.4mm 0;
+}
+
+.detail .k {
+    font-weight: 800;
+    white-space: nowrap;
+    color: #334155;
+    text-align: left;
+}
+
+.detail .colon {
+    text-align: center;
+    font-weight: 800;
+    color: #334155;
+}
+
+.detail .v {
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-word;
+    overflow: hidden;
+    max-height: 8.8mm;
+    min-width: 0;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.address {
+    margin-top: 0.8mm;
+    padding: 0.3mm 0;
+    font-size: 2.2mm;
+    line-height: 1.25;
+    display: grid;
+    grid-template-columns: 18.5mm 2.5mm minmax(0, 1fr);
+    align-items: start;
+    max-height: 9.5mm;
+    overflow: hidden;
+}
+
+.address .k {
+    font-weight: 800;
+    color: #334155;
+    text-align: left;
+}
+
+.address .colon {
+    text-align: center;
+    font-weight: 800;
+    color: #334155;
+}
+
+.address .addr-text {
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-word;
+    text-align: left;
+}
+
+/* Footer & Authority Signature */
+.card-footer {
+    height: 8.5mm;
+    padding: 0 3mm 1.4mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.session-tag {
+    font-size: 1.95mm;
+    font-weight: 800;
+    color: var(--primary);
+    padding-bottom: 0.4mm;
+}
+
+.sig-box {
+    width: 18mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.sig-img {
+    max-width: 21mm;
+    max-height: 5.2mm;
+    object-fit: contain;
+    margin-bottom: 0.4mm;
+    display: block;
+}
+
+.signature {
+    width: 100%;
+    border-top: 0.25mm solid #1e293b;
+    text-align: center;
+    padding-top: 0.5mm;
+    font-size: 1.3mm;
+    font-weight: 900;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.15px;
+}
+
+.bottom-strip {
+    height: 1.4mm;
+    background: var(--primary);
+    flex-shrink: 0;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 42px;
+    text-align: center;
+    color: #64748b;
+    width: 100%;
+}
+
+/* ===========================
+   Responsive & A4 Print Styles
+   =========================== */
+@media (max-width: 900px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm 8mm;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .sidebar,
+    .toolbar,
+    .card-controls,
+    .photo-upload,
+    .no-print {
+        display: none !important;
+    }
+
+    .main {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    .cards {
+        display: grid !important;
+        grid-template-columns: repeat(3, var(--card-w)) !important;
+        grid-auto-rows: var(--card-h) !important;
+        gap: 6mm 9mm !important;
+        justify-content: center !important;
+        align-content: start !important;
+    }
+
+    .card-wrap {
+        display: flex !important;
+        width: var(--card-w) !important;
+        height: var(--card-h) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        opacity: 1 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .card-wrap.print-hide {
+        display: none !important;
+    }
+
+    .id-card {
+        box-shadow: none !important;
+        border: 0.25mm solid #94a3b8 !important;
+    }
+
+    body.cut-guides .card-wrap {
+        outline: 0.2mm dashed #94a3b8;
+        outline-offset: 2mm;
+    }
+}

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk ID Card Generator V8</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+        if (!window.XLSX) {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+        }
+    </script>
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <h1>🪪 Bulk ID Card Generator</h1>
+        <div class="sub">
+            Upload Excel/CSV data to generate aligned portrait ID cards with dual logos &amp; authority signature.
+        </div>
+
+        <div class="section">
+            <h2>1. Upload Data &amp; Photos</h2>
+            <label for="dataFile">Excel / CSV File (.xlsx, .xls, .csv)</label>
+            <input id="dataFile" type="file" accept=".xlsx,.xls,.csv">
+            <div id="fileStatus" class="status small">No file loaded. Upload an Excel file or load demo data.</div>
+
+            <div class="row">
+                <button class="btn blue" onclick="loadDemoData()">Load Demo Data</button>
+                <button class="btn alt" onclick="downloadSample()">Sample CSV</button>
+            </div>
+
+            <label for="photoFiles">Bulk Photos (Multiple Images)</label>
+            <input id="photoFiles" type="file" accept="image/*" multiple>
+            <div class="small">
+                Select multiple photos at once. Matches <b>Photo</b> column or <b>Unique ID / Name</b> automatically.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. Institution Header &amp; Dual Logos</h2>
+            <label for="school1">Institution Name (Line 1 - Main)</label>
+            <input id="school1" type="text" value="GOVT. H.S.S. NUNHAD">
+
+            <label for="school2">Institution Address / Sub-line (Line 2)</label>
+            <input id="school2" type="text" value="MEHGAON, BHIND (M.P.)">
+
+            <label for="school3">District / Affiliation (Line 3 - Optional)</label>
+            <input id="school3" type="text" value="UDISE: 23030400000">
+
+            <div class="row">
+                <div>
+                    <label for="cardBadge">Card Badge</label>
+                    <input id="cardBadge" type="text" value="IDENTITY CARD">
+                </div>
+                <div>
+                    <label for="sessionText">Session / Valid</label>
+                    <input id="sessionText" type="text" value="2026-27">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label for="leftLogoFile">Left Logo</label>
+                    <input id="leftLogoFile" type="file" accept="image/*">
+                </div>
+                <div>
+                    <label for="rightLogoFile">Right Logo</label>
+                    <input id="rightLogoFile" type="file" accept="image/*">
+                </div>
+            </div>
+
+            <div class="row">
+                <label class="chk-inline">
+                    <input id="mirrorLogo" type="checkbox" checked onchange="renderCards()">
+                    Use Left Logo on Right
+                </label>
+                <label class="chk-inline">
+                    <input id="showRightLogo" type="checkbox" checked onchange="renderCards()">
+                    Show Right Logo
+                </label>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>3. Authority Signature</h2>
+            <label for="sigFile">Upload Signature Image (PNG/JPG)</label>
+            <input id="sigFile" type="file" accept="image/*">
+
+            <div class="row" style="align-items: end;">
+                <div>
+                    <label for="signature">Authority Title / Label</label>
+                    <input id="signature" type="text" value="PRINCIPAL / DEO">
+                </div>
+                <div>
+                    <button class="btn alt" style="margin-top: 0; height: 35px;" onclick="clearSignature()">
+                        Remove Sign
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>4. Card Design &amp; Photo Shape</h2>
+            <div class="row">
+                <div>
+                    <label for="header">Header BG</label>
+                    <input id="header" type="color" value="#a40000">
+                </div>
+                <div>
+                    <label for="primary">Primary / Border</label>
+                    <input id="primary" type="color" value="#741b1b">
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label for="accent">Accent Strip</label>
+                    <input id="accent" type="color" value="#f05a0a">
+                </div>
+                <div>
+                    <label for="soft">Name Box BG</label>
+                    <input id="soft" type="color" value="#fff8d9">
+                </div>
+            </div>
+
+            <label for="photoShape">Photo Frame Style</label>
+            <select id="photoShape" onchange="renderCards()">
+                <option value="rect">Rounded Rectangle (Passport Style)</option>
+                <option value="round">Circle Frame</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <h2>5. Print Settings (A4 Sheet)</h2>
+            <label class="chk-inline">
+                <input id="cutGuides" type="checkbox" checked onchange="toggleCutGuides()">
+                Print dashed cutting guides (3×3 = 9 cards/page)
+            </label>
+
+            <div class="row">
+                <button class="btn green" onclick="printAll()">🖨 Print All</button>
+                <button class="btn" onclick="printSelected()">🖨 Print Selected</button>
+            </div>
+
+            <button class="btn alt" onclick="clearAll()">Reset / Clear All</button>
+
+            <div class="small" style="margin-top: 8px;">
+                <b>Tip:</b> In print preview, set Paper = <b>A4</b>, Layout = <b>Portrait</b>, Scale = <b>100%</b>, and turn ON <b>Background graphics</b>.
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="toolbar">
+            <input id="search" type="text" placeholder="Search name, designation, ID..." oninput="renderCards()">
+            <button class="btn alt" style="width: auto; margin: 0;" onclick="selectAll(true)">✓ Select All</button>
+            <button class="btn alt" style="width: auto; margin: 0;" onclick="selectAll(false)">✕ Deselect</button>
+            <button class="btn" style="width: auto; margin: 0;" onclick="printSelected()">🖨 Print Selected</button>
+            <button class="btn green" style="width: auto; margin: 0;" onclick="printAll()">🖨 Print All / Save PDF</button>
+            <div class="count" id="count">0 cards</div>
+        </div>
+
+        <div id="cards" class="cards">
+            <div class="empty">
+                <b>No Excel file uploaded yet.</b><br><br>
+                Upload your <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> file in the left panel, or click <b>Load Demo Data</b> to test immediately.
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const DEFAULT_LOGO = "data:image/png;base64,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";
+
+    let rows = [];
+    let photoMap = {};
+    let leftLogoData = DEFAULT_LOGO;
+    let rightLogoData = DEFAULT_LOGO;
+    let signatureImgData = "";
+
+    const aliases = {
+        name: ["name", "employee name", "employee_name", "student name", "student_name", "full name", "fullname", "candidate name"],
+        designation: ["designation", "post", "job title", "role", "position", "rank", "father's name", "fathers name", "father name"],
+        id: ["unique id", "unique_id", "employee id", "employee_id", "student id", "roll no", "roll", "s.no.", "s.no", "sno", "sr no", "id", "uid"],
+        dob: ["dob", "date of birth", "date_of_birth", "birth date"],
+        blood: ["blood group", "blood_group", "blood", "bg"],
+        address: ["address", "residential address", "home address", "permanent address", "city"],
+        photo: ["photo", "photo filename", "photo_file", "photo url", "image", "image url", "pic"]
+    };
+
+    function norm(s) {
+        return String(s ?? "")
+            .trim()
+            .toLowerCase()
+            .replace(/[_-]+/g, " ")
+            .replace(/\s+/g, " ");
+    }
+
+    function findHeaderMatch(obj, key) {
+        const keys = Object.keys(obj);
+        const wanted = aliases[key];
+
+        let matchedKey = keys.find(x => wanted.includes(norm(x)));
+        if (matchedKey) {
+            return { key: matchedKey, val: obj[matchedKey] };
+        }
+
+        matchedKey = keys.find(x => wanted.some(w => norm(x).includes(w) && w.length >= 3));
+        return matchedKey ? { key: matchedKey, val: obj[matchedKey] } : { key: "", val: "" };
+    }
+
+    function safe(v) {
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+        return String(v ?? "").replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function formatDate(v) {
+        if (v instanceof Date && !isNaN(v)) {
+            return v.toLocaleDateString("en-GB");
+        }
+
+        const s = String(v ?? "").trim();
+        if (!s) return "";
+
+        if (/^\d{4,5}$/.test(s)) {
+            const n = Number(s);
+            const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000);
+            return d.toLocaleDateString("en-GB");
+        }
+
+        return s;
+    }
+
+    function updateTheme() {
+        document.documentElement.style.setProperty("--primary", document.getElementById("primary").value);
+        document.documentElement.style.setProperty("--header", document.getElementById("header").value);
+        document.documentElement.style.setProperty("--accent", document.getElementById("accent").value);
+        document.documentElement.style.setProperty("--soft", document.getElementById("soft").value);
+    }
+
+    function toggleCutGuides() {
+        const isChecked = document.getElementById("cutGuides").checked;
+        document.body.classList.toggle("cut-guides", isChecked);
+    }
+
+    const liveInputs = [
+        "primary", "header", "accent", "soft",
+        "school1", "school2", "school3",
+        "cardBadge", "sessionText", "signature"
+    ];
+
+    liveInputs.forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+            updateTheme();
+            renderCards();
+        });
+    });
+
+    document.getElementById("leftLogoFile").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            leftLogoData = reader.result;
+            if (document.getElementById("mirrorLogo").checked) {
+                rightLogoData = reader.result;
+            }
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById("rightLogoFile").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            rightLogoData = reader.result;
+            document.getElementById("mirrorLogo").checked = false;
+            document.getElementById("showRightLogo").checked = true;
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById("sigFile").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            signatureImgData = reader.result;
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function clearSignature() {
+        signatureImgData = "";
+        document.getElementById("sigFile").value = "";
+        renderCards();
+    }
+
+    document.getElementById("photoFiles").addEventListener("change", e => {
+        const files = [...e.target.files];
+        files.forEach(file => {
+            const url = URL.createObjectURL(file);
+            const full = file.name.toLowerCase();
+            const base = file.name.replace(/\.[^.]+$/, "").toLowerCase();
+            photoMap[full] = url;
+            photoMap[base] = url;
+        });
+
+        document.getElementById("fileStatus").innerHTML =
+            `<span class="ok">${files.length} photo(s) indexed for auto-matching.</span>`;
+        renderCards();
+    });
+
+    document.getElementById("dataFile").addEventListener("change", handleData);
+
+    function extractSmartRows(aoa) {
+        if (!aoa || !aoa.length) {
+            return { titleBanner: [], records: [] };
+        }
+
+        const allAliases = Object.values(aliases).flat();
+        let headerIdx = -1;
+        let bestScore = 0;
+
+        for (let i = 0; i < Math.min(aoa.length, 10); i++) {
+            const row = aoa[i] || [];
+            let score = 0;
+
+            row.forEach(cell => {
+                const n = norm(cell);
+                if (n && allAliases.includes(n)) {
+                    score += 2;
+                } else if (n && allAliases.some(a => a.length >= 3 && n.includes(a))) {
+                    score += 1;
+                }
+            });
+
+            if (score > bestScore) {
+                bestScore = score;
+                headerIdx = i;
+            }
+        }
+
+        if (headerIdx === -1) {
+            headerIdx = aoa.findIndex(r => r && r.filter(c => String(c ?? "").trim() !== "").length >= 2);
+            if (headerIdx === -1) headerIdx = 0;
+        }
+
+        const titleBanner = [];
+        for (let i = 0; i < headerIdx; i++) {
+            const line = (aoa[i] || [])
+                .map(c => String(c ?? "").trim())
+                .filter(Boolean)
+                .join(" ");
+
+            if (line) {
+                line.split(/\r?\n/).forEach(part => {
+                    if (part.trim()) titleBanner.push(part.trim());
+                });
+            }
+        }
+
+        const rawHeaders = (aoa[headerIdx] || []).map((h, idx) => String(h ?? "").trim() || `Column_${idx + 1}`);
+        const records = [];
+
+        for (let r = headerIdx + 1; r < aoa.length; r++) {
+            const rowArr = aoa[r] || [];
+            const hasData = rowArr.some(c => String(c ?? "").trim() !== "");
+            if (!hasData) continue;
+
+            const obj = {};
+            rawHeaders.forEach((h, idx) => {
+                obj[h] = rowArr[idx] !== undefined && rowArr[idx] !== null ? rowArr[idx] : "";
+            });
+            records.push(obj);
+        }
+
+        return { titleBanner, records };
+    }
+
+    async function handleData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+            let aoa = [];
+
+            if (file.name.toLowerCase().endsWith(".csv")) {
+                const text = await file.text();
+                aoa = parseCSVToAOA(text);
+            } else {
+                if (!window.XLSX) {
+                    throw new Error("Excel parser library failed to load. Check internet connection or upload a .csv file.");
+                }
+                const buf = await file.arrayBuffer();
+                const wb = XLSX.read(buf, { type: "array", cellDates: true });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            }
+
+            const { titleBanner, records } = extractSmartRows(aoa);
+            rows = records;
+
+            if (titleBanner.length >= 1) {
+                document.getElementById("school1").value = titleBanner[0];
+                if (titleBanner.length >= 2) {
+                    document.getElementById("school2").value = titleBanner[1];
+                }
+            }
+
+            document.getElementById("fileStatus").innerHTML =
+                `<span class="ok">✓ Loaded ${rows.length} record(s) from "${safe(file.name)}".</span>`;
+            renderCards();
+        } catch (err) {
+            document.getElementById("fileStatus").innerHTML =
+                `<span class="err">Error: ${safe(err.message)}</span>`;
+        }
+    }
+
+    function parseCSVToAOA(text) {
+        const lines = text.split(/\r?\n/).filter(x => x.trim());
+
+        return lines.map(line => {
+            const cols = [];
+            let cur = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === "," && !inQuotes) {
+                    cols.push(cur);
+                    cur = "";
+                } else {
+                    cur += ch;
+                }
+            }
+
+            cols.push(cur);
+            return cols;
+        });
+    }
+
+    function rowData(r, idx) {
+        const nameM = findHeaderMatch(r, "name");
+        const desigM = findHeaderMatch(r, "designation");
+        const idM = findHeaderMatch(r, "id");
+        const dobM = findHeaderMatch(r, "dob");
+        const bloodM = findHeaderMatch(r, "blood");
+        const addrM = findHeaderMatch(r, "address");
+        const photoM = findHeaderMatch(r, "photo");
+
+        return {
+            name: String(nameM.val ?? "").trim() || `RECORD #${idx + 1}`,
+            designation: String(desigM.val ?? "").trim(),
+            id: String(idM.val ?? "").trim(),
+            dob: formatDate(dobM.val),
+            blood: String(bloodM.val ?? "").trim(),
+            address: String(addrM.val ?? "").trim(),
+            photo: r._uploadedPhoto || String(photoM.val ?? "").trim()
+        };
+    }
+
+    function resolvePhoto(d) {
+        if (d.photo) {
+            if (/^data:|^blob:|^https?:/i.test(d.photo)) {
+                return d.photo;
+            }
+            const key = d.photo.toLowerCase();
+            const base = key.replace(/\.[^.]+$/, "");
+            if (photoMap[key]) return photoMap[key];
+            if (photoMap[base]) return photoMap[base];
+        }
+
+        if (d.id && photoMap[d.id.toLowerCase()]) {
+            return photoMap[d.id.toLowerCase()];
+        }
+        if (d.name && photoMap[d.name.toLowerCase()]) {
+            return photoMap[d.name.toLowerCase()];
+        }
+
+        return "";
+    }
+
+    function cardHTML(d, i) {
+        const photoSrc = resolvePhoto(d);
+        const isRound = document.getElementById("photoShape").value === "round";
+        const shapeCls = isRound ? "photo round" : "photo";
+
+        const photo = photoSrc
+            ? `<img class="${shapeCls}" id="photo-${i}" src="${safe(photoSrc)}" alt="Photo">`
+            : `<div class="${shapeCls}" id="photo-${i}" style="display:flex;align-items:center;justify-content:center;font-size:2mm;font-weight:800;color:#94a3b8;text-align:center;">PASTE<br>PHOTO</div>`;
+
+        const s1 = document.getElementById("school1").value;
+        const s2 = document.getElementById("school2").value;
+        const s3 = document.getElementById("school3").value;
+        const badge = document.getElementById("cardBadge").value;
+        const session = document.getElementById("sessionText").value;
+        const sig = document.getElementById("signature").value;
+
+        const showRight = document.getElementById("showRightLogo").checked;
+        const mirror = document.getElementById("mirrorLogo").checked;
+        const effectiveRightLogo = mirror ? leftLogoData : rightLogoData;
+
+        const fields = [
+            { k: "Designation", v: d.designation },
+            { k: "Unique ID", v: d.id },
+            { k: "DOB", v: d.dob },
+            { k: "Blood Group", v: d.blood }
+        ];
+
+        const detailsMarkup = fields.map(f => `
+            <div class="detail">
+                <span class="k">${safe(f.k)}</span>
+                <span class="colon">:</span>
+                <span class="v">${safe(f.v || "-")}</span>
+            </div>
+        `).join("");
+
+        return `
+        <div class="card-wrap" data-index="${i}" data-selected="1">
+            <div class="card-controls">
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:11px;cursor:pointer;">
+                    <input class="select-card" type="checkbox" checked onchange="syncSelection(this)"> Select
+                </label>
+                <button class="mini-btn" onclick="printSingle(${i})" title="Print only this card">🖨 Print</button>
+            </div>
+
+            <div class="id-card">
+                <div class="id-header ${showRight ? "" : "no-right-logo"}">
+                    <div class="logo-slot">
+                        ${leftLogoData ? `<img class="logo" src="${safe(leftLogoData)}" alt="Left Logo">` : ""}
+                    </div>
+                    <div class="school">
+                        ${s1 ? `<div class="s1">${safe(s1)}</div>` : ""}
+                        ${s2 ? `<div class="s2">${safe(s2)}</div>` : ""}
+                        ${s3 ? `<div class="s3">${safe(s3)}</div>` : ""}
+                        ${badge ? `<div class="card-badge">${safe(badge)}</div>` : ""}
+                    </div>
+                    <div class="logo-slot ${showRight ? "" : "hidden"}">
+                        ${showRight && effectiveRightLogo ? `<img class="logo" src="${safe(effectiveRightLogo)}" alt="Right Logo">` : ""}
+                    </div>
+                </div>
+
+                <div class="photo-box">${photo}</div>
+                <label class="photo-upload" title="Upload photo for ${safe(d.name)}">
+                    <input type="file" accept="image/*" onchange="uploadCardPhoto(this, ${i})">
+                    <span>📷 Photo</span>
+                </label>
+
+                <div class="name">${safe(d.name)}</div>
+
+                <div class="details">
+                    ${detailsMarkup}
+                    <div class="address">
+                        <span class="k">Address</span>
+                        <span class="colon">:</span>
+                        <span class="addr-text">${safe(d.address || "-")}</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="session-tag">${session ? "Session: " + safe(session) : ""}</div>
+                    <div class="sig-box">
+                        ${signatureImgData ? `<img class="sig-img" src="${safe(signatureImgData)}" alt="Signature">` : ""}
+                        <div class="signature">${safe(sig)}</div>
+                    </div>
+                </div>
+                <div class="bottom-strip"></div>
+            </div>
+        </div>`;
+    }
+
+    function renderCards() {
+        updateTheme();
+        const q = norm(document.getElementById("search").value);
+        const mapped = rows.map((r, i) => ({ d: rowData(r, i), i }));
+        const filtered = mapped.filter(x => !q || norm(Object.values(x.d).join(" ")).includes(q));
+        const box = document.getElementById("cards");
+
+        if (!rows.length) {
+            document.getElementById("count").textContent = "0 cards";
+            box.innerHTML = `<div class="empty"><b>No Excel file uploaded yet.</b><br><br>Upload your <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> file in the left panel, or click <b>Load Demo Data</b> to test immediately.</div>`;
+            return;
+        }
+
+        if (!filtered.length) {
+            document.getElementById("count").textContent = "0 matching cards";
+            box.innerHTML = `<div class="empty">No matching records found for "${safe(q)}".</div>`;
+            return;
+        }
+
+        box.innerHTML = filtered.map(x => cardHTML(x.d, x.i)).join("");
+        updateCount();
+    }
+
+    function uploadCardPhoto(input, index) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            if (rows[index]) {
+                rows[index]._uploadedPhoto = e.target.result;
+            }
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function syncSelection(cb) {
+        const wrap = cb.closest(".card-wrap");
+        wrap.dataset.selected = cb.checked ? "1" : "0";
+        wrap.style.opacity = cb.checked ? "1" : "0.42";
+        updateCount();
+    }
+
+    function selectAll(on) {
+        document.querySelectorAll(".select-card").forEach(cb => {
+            cb.checked = on;
+            syncSelection(cb);
+        });
+    }
+
+    function updateCount() {
+        const all = [...document.querySelectorAll(".card-wrap")];
+        const sel = all.filter(x => x.dataset.selected === "1");
+        document.getElementById("count").textContent = `${all.length} cards • ${sel.length} selected`;
+    }
+
+    function printSelected() {
+        const all = [...document.querySelectorAll(".card-wrap")];
+        if (!all.length) {
+            alert("Please upload an Excel file or load demo data first.");
+            return;
+        }
+
+        const sel = all.filter(x => x.dataset.selected === "1");
+        if (!sel.length) {
+            alert("Please select at least one card to print.");
+            return;
+        }
+
+        all.forEach(x => x.classList.toggle("print-hide", x.dataset.selected !== "1"));
+        window.print();
+        setTimeout(() => all.forEach(x => x.classList.remove("print-hide")), 500);
+    }
+
+    function printSingle(index) {
+        const all = [...document.querySelectorAll(".card-wrap")];
+        all.forEach(x => x.classList.toggle("print-hide", Number(x.dataset.index) !== index));
+        window.print();
+        setTimeout(() => all.forEach(x => x.classList.remove("print-hide")), 500);
+    }
+
+    function printAll() {
+        const all = [...document.querySelectorAll(".card-wrap")];
+        if (!all.length) {
+            alert("Please upload an Excel file or load demo data first.");
+            return;
+        }
+
+        all.forEach(x => x.classList.remove("print-hide"));
+        window.print();
+    }
+
+    function clearAll() {
+        rows = [];
+        photoMap = {};
+        document.getElementById("dataFile").value = "";
+        document.getElementById("photoFiles").value = "";
+        document.getElementById("search").value = "";
+        document.getElementById("fileStatus").textContent = "No file loaded.";
+        renderCards();
+    }
+
+    function loadDemoData() {
+        rows = [
+            {
+                "Name": "G.B. SINGH",
+                "Designation": "LECTURER",
+                "Unique ID": "BG6116",
+                "DOB": "10/02/1966",
+                "Blood Group": "B+",
+                "Address": "WARD NO. 12, GORMI, BHIND (M.P.)"
+            },
+            {
+                "Name": "HARSH NAMDEV",
+                "Designation": "TEACHER",
+                "Unique ID": "EMP102",
+                "DOB": "12/05/1992",
+                "Blood Group": "O+",
+                "Address": "WARD NO. 08, NUNHAD, MEHGAON, BHIND (M.P.)"
+            },
+            {
+                "Name": "ANJALI SHARMA",
+                "Designation": "PRINCIPAL",
+                "Unique ID": "EMP103",
+                "DOB": "21/09/1984",
+                "Blood Group": "A+",
+                "Address": "MAIN ROAD, MEHGAON, DISTT. BHIND (M.P.)"
+            }
+        ];
+
+        document.getElementById("fileStatus").innerHTML =
+            `<span class="ok">✓ Demo data loaded (3 sample cards).</span>`;
+        renderCards();
+    }
+
+    function downloadSample() {
+        const csv = [
+            "Name,Designation,Unique ID,DOB,Blood Group,Address,Photo",
+            'G.B. SINGH,LECTURER,BG6116,10/02/1966,B+,"WARD NO. 12, GORMI, BHIND (M.P.)",BG6116.jpg',
+            'ANJALI SHARMA,PRINCIPAL,EMP103,21/09/1984,A+,"MAIN ROAD, MEHGAON, BHIND (M.P.)",EMP103.jpg'
+        ].join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "id_card_sample.csv";
+        a.click();
+    }
+
+    updateTheme();
+    toggleCutGuides();
+</script>
+
+</body>
+</html>
